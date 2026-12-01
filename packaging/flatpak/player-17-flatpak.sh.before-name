@@ -1,0 +1,15 @@
+#!/bin/sh
+# Player-17 launcher inside Flatpak (installed as /app/bin/player-17).
+PYVER=$(python3 -c 'import sys; print("%d.%d" % sys.version_info[:2])')
+export PLAYER_SITE="/app/lib/python$PYVER/site-packages"
+# The same settings as the regular (.deb) install, not a separate copy inside Flatpak: the player's
+# own settings (colors, plugin chains, presets, the list of plugins that froze it), and the plugins'
+# settings too (LSP keeps its window size, 200 %, in ~/.config/lsp-plugins). The cache stays apart:
+# GStreamer's plugin list inside Flatpak is not the system's.
+[ -d "$HOME/.config" ] && export XDG_CONFIG_HOME="$HOME/.config"
+[ -d "$HOME/.local/share" ] && export XDG_DATA_HOME="$HOME/.local/share"
+# The browser inside the player: the Electron that comes with the package, started through
+# zypak (Chromium's sandbox inside Flatpak's sandbox). Nothing is downloaded.
+export PLAYER_ELECTRON=/app/electron/electron
+export PLAYER_ELECTRON_WRAPPER=/app/bin/zypak-wrapper
+exec python3 /app/share/player-17/app.py "$@"

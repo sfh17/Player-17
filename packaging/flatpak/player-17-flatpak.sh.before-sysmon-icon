@@ -1,0 +1,23 @@
+#!/bin/sh
+# Player-17 launcher inside Flatpak (installed as /app/bin/player-17).
+PYVER=$(python3 -c 'import sys; print("%d.%d" % sys.version_info[:2])')
+export PLAYER_SITE="/app/lib/python$PYVER/site-packages"
+# The same settings as the regular (.deb) install, not a separate copy inside Flatpak: the player's
+# own settings (colors, plugin chains, presets, the list of plugins that froze it), and the plugins'
+# settings too (LSP keeps its window size, 200 %, in ~/.config/lsp-plugins). The cache stays apart:
+# GStreamer's plugin list inside Flatpak is not the system's.
+[ -d "$HOME/.config" ] && export XDG_CONFIG_HOME="$HOME/.config"
+[ -d "$HOME/.local/share" ] && export XDG_DATA_HOME="$HOME/.local/share"
+# The browser inside the player: the Electron that comes with the package, started through
+# zypak (Chromium's sandbox inside Flatpak's sandbox). Nothing is downloaded.
+export PLAYER_ELECTRON=/app/electron/electron
+export PLAYER_ELECTRON_WRAPPER=/app/bin/zypak-wrapper
+# Seen as "Player-17" (not "python3") in System Monitor from the very first moment: Linux names a
+# process after the file it started, so python3 is started through a link called Player-17.
+# The link lives in the user's own runtime folder (private to him), made fresh at each start.
+PY=$(command -v python3)
+RUN="${XDG_RUNTIME_DIR:-$HOME/.cache}/player-17"
+if mkdir -p "$RUN" 2>/dev/null && ln -sfn "$PY" "$RUN/Player-17" 2>/dev/null && [ -x "$RUN/Player-17" ]; then
+    PY="$RUN/Player-17"
+fi
+exec "$PY" /app/share/player-17/app.py "$@"

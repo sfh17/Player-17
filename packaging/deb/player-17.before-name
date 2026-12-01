@@ -1,0 +1,10 @@
+#!/bin/sh
+# Player-17 launcher (installed as /usr/bin/player-17 by the .deb).
+# pedalboard (VST3 hosting) is not in apt, so the package brings its own copy,
+# one per Python version; the matching one is handed to the app.
+PYVER=$(python3 -c 'import sys; print("%d.%d" % sys.version_info[:2])')
+LIB="/usr/lib/player-17/python$PYVER"
+if [ -d "$LIB" ]; then
+    export PLAYER_SITE="$LIB"
+fi
+exec python3 /usr/share/player-17/app.py "$@"
